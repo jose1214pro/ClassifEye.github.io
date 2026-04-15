@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClassifEye — Escáner de Plásticos · Sur de Jalisco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #1a3a2a;
+    --moss: #2d5a3d;
+    --leaf: #4a8c5c;
+    --sage: #7ab88a;
+    --mint: #b5d9bf;
+    --cream: #f5f0e8;
+    --sand: #e8dfc8;
+    --amber: #c8942a;
+    --amber-light: #f0b940;
+    --pet-blue: #2a7fa8;
+    --pet-teal: #1fa8a0;
+    --text-dark: #1a1a18;
+    --text-mid: #3d4a3a;
+    --text-light: #6a7a68;
+    --white: #fdfcf9;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.5;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(26,58,42,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(122,184,138,0.2);
+  }
+
+  .nav-logo {
+    font-family: 'Fraunces', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--mint);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--amber-light); }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mint);
+    text-decoration: none;
+    opacity: 0.75;
+    transition: opacity 0.2s, color 0.2s;
+  }
+  .nav-links a:hover { opacity: 1; color: var(--amber-light); }
+
+  .nav-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--amber-light);
+    border: 1px solid var(--amber);
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    background: var(--forest);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8rem 4rem 4rem 5rem;
+    position: relative;
+  }
+
+  .hero-left::after {
+    content: '';
+    position: absolute;
+    right: -80px;
+    top: 0; bottom: 0;
+    width: 160px;
+    background: var(--forest);
+    clip-path: polygon(0 0, 0% 100%, 100% 100%);
+    z-index: 2;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--amber-light);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 30px; height: 1px;
+    background: var(--amber);
+    flex-shrink: 0;
+  }
+
+  .hero-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(3.5rem, 6vw, 5.5rem);
+    font-weight: 700;
+    line-height: 0.95;
+    color: var(--white);
+    margin-bottom: 1rem;
+    letter-spacing: -0.03em;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--sage);
+  }
+
+  .hero-subtitle {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.05rem;
+    color: var(--mint);
+    line-height: 1.7;
+    margin-bottom: 3rem;
+    max-width: 420px;
+    font-weight: 300;
+  }
+
+  .hero-ctas {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--amber);
+    color: var(--forest);
+    padding: 1rem 2rem;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 700;
+    transition: background 0.2s, transform 0.15s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .btn-primary:hover { background: var(--amber-light); transform: translateY(-2px); }
+
+  .btn-secondary {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--mint);
+    padding: 1rem 2rem;
+    border: 1px solid rgba(122,184,138,0.4);
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--sage); color: var(--white); }
+
+  .hero-right {
+    background: var(--cream);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8rem 4rem 4rem 6rem;
+    position: relative;
+  }
+
+  /* Scanner SVG illustration */
+  .scanner-visual {
+    width: 100%;
+    max-width: 420px;
+    animation: float 6s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(-1deg); }
+    50% { transform: translateY(-18px) rotate(1deg); }
+  }
+
+  .hero-stat-bar {
+    position: absolute;
+    bottom: 3rem;
+    left: 5rem;
+    display: flex;
+    gap: 3rem;
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+  }
+  .stat-num {
+    font-family: 'Fraunces', serif;
+    font-size: 2.2rem;
+    color: var(--amber-light);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-top: 0.3rem;
+  }
+
+  /* ── MARQUEE ── */
+  .marquee-strip {
+    background: var(--amber);
+    padding: 0.8rem 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .marquee-inner {
+    display: inline-flex;
+    animation: marquee 22s linear infinite;
+  }
+  .marquee-item {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--forest);
+    padding: 0 3rem;
+    font-weight: 700;
+  }
+  .marquee-dot {
+    color: rgba(26,58,42,0.4);
+    padding: 0 1rem;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ── ABOUT SECTION ── */
+  .section { padding: 7rem 5rem; }
+  .section-alt { background: var(--forest); color: var(--white); }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.3;
+    max-width: 80px;
+  }
+
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 2rem;
+  }
+  .section-alt .section-title { color: var(--cream); }
+  .section-title em { font-style: italic; color: var(--leaf); }
+  .section-alt .section-title em { color: var(--sage); }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .about-text p {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--text-mid);
+    margin-bottom: 1.2rem;
+    font-weight: 300;
+  }
+
+  .location-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+  .location-card {
+    background: var(--sand);
+    border-left: 4px solid var(--leaf);
+    padding: 1.5rem 1.8rem;
+    border-radius: 0 8px 8px 0;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .location-card:hover { transform: translateX(8px); border-color: var(--amber); }
+  .location-card-name {
+    font-family: 'Fraunces', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--forest);
+    margin-bottom: 0.3rem;
+  }
+  .location-card-sub {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--text-light);
+    text-transform: uppercase;
+  }
+
+  /* ── METHODOLOGY ── */
+  .methodology-section {
+    background: var(--white);
+    padding: 7rem 5rem;
+  }
+
+  .method-steps {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    margin-top: 4rem;
+    position: relative;
+  }
+  .method-steps::before {
+    content: '';
+    position: absolute;
+    top: 3.5rem;
+    left: 10%;
+    right: 10%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--leaf), var(--pet-teal), var(--amber));
+    z-index: 0;
+  }
+
+  .method-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 1rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-icon {
+    width: 70px; height: 70px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    background: var(--white);
+    border: 3px solid;
+    transition: transform 0.2s;
+  }
+  .method-step:hover .step-icon { transform: scale(1.1) translateY(-4px); }
+  .step-icon.s1 { border-color: var(--leaf); }
+  .step-icon.s2 { border-color: var(--pet-blue); }
+  .step-icon.s3 { border-color: var(--pet-teal); }
+  .step-icon.s4 { border-color: var(--amber); }
+  .step-icon.s5 { border-color: var(--moss); }
+
+  .step-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--text-light);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+  }
+  .step-title {
+    font-family: 'Fraunces', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--forest);
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+  }
+  .step-desc {
+    font-size: 0.78rem;
+    color: var(--text-light);
+    line-height: 1.5;
+    font-weight: 300;
+  }
+
+  /* ── SCANNER SPECS ── */
+  .specs-section {
+    background: var(--forest);
+    padding: 7rem 5rem;
+    color: var(--white);
+  }
+
+  .specs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+    margin-top: 3rem;
+  }
+
+  .spec-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .spec-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.2rem;
+    padding: 1.2rem 1.5rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(122,184,138,0.15);
+    border-radius: 8px;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .spec-item:hover { background: rgba(122,184,138,0.08); border-color: rgba(122,184,138,0.3); }
+  .spec-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 0.1rem; }
+  .spec-content { flex: 1; }
+  .spec-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--amber-light);
+    margin-bottom: 0.3rem;
+  }
+  .spec-value {
+    font-family: 'Fraunces', serif;
+    font-size: 1rem;
+    color: var(--cream);
+    font-weight: 300;
+    line-height: 1.4;
+  }
+
+  .pet-badge {
+    background: linear-gradient(135deg, var(--pet-teal), var(--pet-blue));
+    border-radius: 16px;
+    padding: 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .pet-badge::before {
+    content: '♻';
+    position: absolute;
+    font-size: 12rem;
+    opacity: 0.05;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .pet-badge-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 1rem;
+  }
+  .pet-badge-main {
+    font-family: 'Fraunces', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 0.8rem;
+  }
+  .pet-badge-sub {
+    font-size: 0.88rem;
+    color: rgba(255,255,255,0.8);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+  .pet-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+  .pet-chip {
+    background: rgba(255,255,255,0.15);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  /* ── SEGMENTS ── */
+  .segments-section {
+    padding: 7rem 5rem;
+    background: var(--cream);
+  }
+
+  .segments-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 4rem;
+  }
+
+  .segment-card {
+    background: var(--white);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.25s, box-shadow 0.25s;
+    cursor: default;
+    box-shadow: 0 2px 12px rgba(26,58,42,0.06);
+  }
+  .segment-card:hover { transform: translateY(-8px); box-shadow: 0 16px 48px rgba(26,58,42,0.14); }
+
+  .segment-header {
+    padding: 2.5rem 2rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .seg-home .segment-header { background: linear-gradient(135deg, #e8f5ec, #d0ead8); }
+  .seg-biz .segment-header { background: linear-gradient(135deg, #e8f0f5, #cce0ee); }
+  .seg-center .segment-header { background: linear-gradient(135deg, #f5f0e0, #eeddc8); }
+
+  .segment-emoji { font-size: 3rem; display: block; margin-bottom: 1rem; }
+  .segment-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    font-weight: 700;
+    display: inline-block;
+    margin-bottom: 0.8rem;
+  }
+  .seg-home .segment-tag { background: var(--leaf); color: var(--white); }
+  .seg-biz .segment-tag { background: var(--pet-blue); color: var(--white); }
+  .seg-center .segment-tag { background: var(--amber); color: var(--forest); }
+
+  .segment-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--forest);
+    margin-bottom: 0.3rem;
+  }
+  .segment-sub {
+    font-size: 0.82rem;
+    color: var(--text-light);
+    font-style: italic;
+  }
+
+  .segment-body {
+    padding: 1.8rem 2rem 2.5rem;
+  }
+  .segment-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .segment-features li {
+    font-size: 0.88rem;
+    color: var(--text-mid);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    line-height: 1.4;
+  }
+  .segment-features li::before {
+    content: '→';
+    font-family: 'Space Mono', monospace;
+    color: var(--leaf);
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    margin-top: 0.1rem;
+  }
+
+  /* ── PLASTIC TYPES SECTION ── */
+  .plastics-section {
+    padding: 7rem 5rem;
+    background: var(--sand);
+  }
+
+  .plastics-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+
+  .plastic-card {
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    padding: 1rem 0.5rem;
+    text-align: center;
+    cursor: default;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 2px solid transparent;
+  }
+  .plastic-card:hover {
+    transform: scale(1.08) translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+  }
+  .plastic-number {
+    font-family: 'Fraunces', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.2rem;
+  }
+  .plastic-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.3;
+    margin-bottom: 0.3rem;
+  }
+  .plastic-full {
+    font-size: 0.65rem;
+    opacity: 0.75;
+    font-weight: 300;
+  }
+  .p1 { background: #d4ecd4; color: #1a4a1a; border-color: #7ab88a; }
+  .p2 { background: #d4e4ec; color: #1a3a4a; border-color: #5a9ab8; }
+  .p3 { background: #ecded4; color: #4a2a1a; border-color: #c87040; }
+  .p4 { background: #ecddd4; color: #4a3020; border-color: #b87848; }
+  .p5 { background: #e8e4d4; color: #3a3818; border-color: #a89840; }
+  .p6 { background: #dde4ec; color: #1a2a3a; border-color: #4878a8; }
+  .p7 { background: #e4d4ec; color: #2a1a3a; border-color: #8848a8; }
+
+  /* ── BLOG SECTION ── */
+  .blog-section {
+    padding: 7rem 5rem;
+    background: var(--white);
+  }
+
+  .blog-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+
+  .blog-card {
+    background: var(--cream);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+  }
+  .blog-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(26,58,42,0.12); }
+
+  .blog-img {
+    width: 100%;
+    aspect-ratio: 16/9;
+    object-fit: cover;
+    display: block;
+  }
+
+  .blog-card-featured .blog-img { aspect-ratio: 16/7; }
+
+  .blog-content { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; }
+  .blog-cat {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 0.6rem;
+    font-weight: 700;
+  }
+  .blog-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--forest);
+    line-height: 1.25;
+    margin-bottom: 0.8rem;
+  }
+  .blog-card-featured .blog-title { font-size: 1.5rem; }
+  .blog-excerpt {
+    font-size: 0.82rem;
+    color: var(--text-light);
+    line-height: 1.6;
+    flex: 1;
+    font-weight: 300;
+  }
+  .blog-meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(0,0,0,0.07);
+  }
+  .blog-date {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-light);
+    letter-spacing: 0.05em;
+  }
+  .blog-read {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--leaf);
+    text-decoration: none;
+    margin-left: auto;
+    letter-spacing: 0.05em;
+    transition: color 0.2s;
+  }
+  .blog-read:hover { color: var(--amber); }
+
+  /* Blog placeholder images using SVG patterns */
+  .blog-placeholder {
+    width: 100%;
+    aspect-ratio: 16/9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+  }
+  .blog-card-featured .blog-placeholder { aspect-ratio: 16/7; }
+  .bp1 { background: linear-gradient(135deg, #1a3a2a, #2d5a3d); }
+  .bp2 { background: linear-gradient(135deg, #2a5a7a, #1fa8a0); }
+  .bp3 { background: linear-gradient(135deg, #7a5a1a, #c8942a); }
+
+  /* ── COMPARISON ── */
+  .comparison-section {
+    padding: 7rem 5rem;
+    background: var(--cream);
+  }
+  .comparison-table {
+    width: 100%;
+    margin-top: 3rem;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 30px rgba(26,58,42,0.1);
+  }
+  .comparison-table th {
+    padding: 1.2rem 1.8rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-align: left;
+    font-weight: 700;
+  }
+  .comparison-table th:first-child { background: var(--forest); color: var(--cream); }
+  .comparison-table th.col-classifeye { background: var(--amber); color: var(--forest); }
+  .comparison-table th.col-market { background: var(--pet-blue); color: var(--white); }
+  .comparison-table td {
+    padding: 1rem 1.8rem;
+    font-size: 0.88rem;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+  }
+  .comparison-table td:first-child {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    color: var(--text-mid);
+    font-weight: 700;
+    background: var(--sand);
+    text-transform: uppercase;
+  }
+  .comparison-table td.classifeye-col { background: rgba(200,148,42,0.08); color: var(--forest); font-weight: 500; }
+  .comparison-table td.market-col { background: rgba(42,127,168,0.05); color: var(--text-mid); }
+  .comparison-table tr:last-child td { border-bottom: none; }
+  .check { color: var(--leaf); font-weight: 700; }
+  .cross { color: #c04a4a; }
+  .bold-green { color: var(--leaf); font-weight: 700; }
+
+  /* ── CONTACT / CTA ── */
+  .cta-section {
+    padding: 7rem 5rem;
+    background: var(--moss);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-section::before {
+    content: 'ClassifEye';
+    position: absolute;
+    font-family: 'Fraunces', serif;
+    font-size: 18vw;
+    font-weight: 700;
+    color: rgba(255,255,255,0.03);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .cta-section .section-label { justify-content: center; color: var(--amber-light); }
+  .cta-section .section-label::after { display: none; }
+  .cta-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 1.2rem;
+    letter-spacing: -0.02em;
+  }
+  .cta-subtitle {
+    font-size: 1rem;
+    color: var(--mint);
+    margin-bottom: 3rem;
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+    font-weight: 300;
+    line-height: 1.7;
+  }
+  .contact-grid {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+  }
+  .contact-item {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 1.5rem 2rem;
+    min-width: 200px;
+    text-align: center;
+  }
+  .contact-icon { font-size: 1.8rem; margin-bottom: 0.5rem; display: block; }
+  .contact-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--amber-light);
+    margin-bottom: 0.4rem;
+  }
+  .contact-val {
+    font-family: 'Fraunces', serif;
+    font-size: 0.95rem;
+    color: var(--white);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--text-dark);
+    padding: 3rem 5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid rgba(122,184,138,0.1);
+  }
+  .footer-logo {
+    font-family: 'Fraunces', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--mint);
+  }
+  .footer-logo span { color: var(--amber-light); }
+  .footer-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--text-light);
+    text-transform: uppercase;
+    text-align: center;
+  }
+  .footer-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--pet-teal);
+    border: 1px solid rgba(31,168,160,0.3);
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-left { padding: 7rem 2rem 3rem; }
+    .hero-left::after { display: none; }
+    .hero-right { display: none; }
+    .hero-stat-bar { left: 2rem; bottom: 2rem; gap: 2rem; }
+    .section, .methodology-section, .specs-section, .segments-section, .plastics-section, .blog-section, .comparison-section, .cta-section { padding: 4rem 1.8rem; }
+    .about-grid, .specs-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .method-steps { grid-template-columns: 1fr 1fr; }
+    .method-steps::before { display: none; }
+    .segments-grid { grid-template-columns: 1fr; }
+    .plastics-grid { grid-template-columns: repeat(4, 1fr); }
+    .blog-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 1.2rem; text-align: center; padding: 2rem 1.8rem; }
+    .comparison-table { font-size: 0.8rem; }
+  }
+
+  /* ── SCROLL ANIMATIONS ── */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">Classif<span>Eye</span></a>
+  <ul class="nav-links">
+    <li><a href="#proyecto">Proyecto</a></li>
+    <li><a href="#metodologia">Metodología</a></li>
+    <li><a href="#scanner">Escáner</a></li>
+    <li><a href="#sectores">Sectores</a></li>
+    <li><a href="#blog">Blog</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+  <div class="nav-tag">Sur de Jalisco · México</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-left">
+    <p class="hero-eyebrow">Proyecto Ecológico · Jalisco</p>
+    <h1 class="hero-title">Classif<br><em>Eye</em></h1>
+    <p class="hero-subtitle">Tecnología de escaneo óptico para identificar y clasificar plásticos en el hogar, la empresa y los centros de acopio — desde el corazón del sur de Jalisco.</p>
+    <div class="hero-ctas">
+      <a href="#scanner" class="btn-primary">Conocer el Escáner</a>
+      <a href="#metodologia" class="btn-secondary">Ver Metodología</a>
+    </div>
+    <div class="hero-stat-bar">
+      <div class="stat">
+        <span class="stat-num">7</span>
+        <span class="stat-label">Tipos de Plástico</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">3</span>
+        <span class="stat-label">Sectores Atendidos</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">100%</span>
+        <span class="stat-label">Carcasa PET Reciclado</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <!-- Scanner SVG Illustration -->
+    <svg class="scanner-visual" viewBox="0 0 420 480" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Carcasa principal -->
+      <rect x="80" y="60" width="260" height="340" rx="24" fill="#2d5a3d" stroke="#4a8c5c" stroke-width="2"/>
+      <!-- Frente del dispositivo -->
+      <rect x="95" y="75" width="230" height="310" rx="16" fill="#1a3a2a"/>
+      <!-- Lente escáner central -->
+      <circle cx="210" cy="200" r="70" fill="#0a1a12" stroke="#4a8c5c" stroke-width="3"/>
+      <circle cx="210" cy="200" r="56" fill="#0e241a" stroke="#2d5a3d" stroke-width="1"/>
+      <circle cx="210" cy="200" r="38" fill="#1a3a2a" stroke="#1fa8a0" stroke-width="2.5"/>
+      <circle cx="210" cy="200" r="20" fill="#1fa8a0" opacity="0.8"/>
+      <circle cx="210" cy="200" r="8" fill="#b5d9bf"/>
+      <!-- Scan lines animadas -->
+      <rect x="148" y="198" width="124" height="2" fill="#1fa8a0" opacity="0.5">
+        <animate attributeName="y" values="148;248;148" dur="2.5s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.7;0;0.7" dur="2.5s" repeatCount="indefinite"/>
+      </rect>
+      <!-- Indicadores LED -->
+      <circle cx="130" cy="110" r="6" fill="#4a8c5c"/>
+      <circle cx="148" cy="110" r="6" fill="#1fa8a0">
+        <animate attributeName="opacity" values="1;0.2;1" dur="1.2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="166" cy="110" r="6" fill="#f0b940">
+        <animate attributeName="opacity" values="0.3;1;0.3" dur="1.8s" repeatCount="indefinite"/>
+      </circle>
+      <!-- Pantallita display -->
+      <rect x="130" y="290" width="160" height="70" rx="8" fill="#0a1a12" stroke="#2d5a3d" stroke-width="1"/>
+      <text x="145" y="315" font-family="monospace" font-size="8" fill="#1fa8a0">TIPO: PET #1</text>
+      <text x="145" y="330" font-family="monospace" font-size="8" fill="#7ab88a">CALIDAD: ALTA</text>
+      <text x="145" y="345" font-family="monospace" font-size="8" fill="#f0b940">ACOPIO: ✓</text>
+      <!-- Botón físico -->
+      <rect x="182" y="375" width="56" height="18" rx="9" fill="#4a8c5c" stroke="#7ab88a" stroke-width="1.5"/>
+      <!-- Etiqueta PET reciclado -->
+      <rect x="110" y="390" width="80" height="16" rx="3" fill="none" stroke="#1fa8a0" stroke-width="1" opacity="0.5"/>
+      <text x="115" y="402" font-family="monospace" font-size="6" fill="#1fa8a0" opacity="0.7">♻ PET RECICLADO</text>
+      <!-- Conector inferior -->
+      <rect x="198" y="400" width="24" height="10" rx="3" fill="#1a3a2a" stroke="#4a8c5c" stroke-width="1"/>
+      <!-- Esquinas decorativas -->
+      <path d="M95 95 L95 75 L115 75" stroke="#1fa8a0" stroke-width="2" fill="none" opacity="0.6"/>
+      <path d="M325 95 L325 75 L305 75" stroke="#1fa8a0" stroke-width="2" fill="none" opacity="0.6"/>
+      <path d="M95 365 L95 385 L115 385" stroke="#1fa8a0" stroke-width="2" fill="none" opacity="0.6"/>
+      <path d="M325 365 L325 385 L305 385" stroke="#1fa8a0" stroke-width="2" fill="none" opacity="0.6"/>
+      <!-- Etiqueta ClassifEye -->
+      <text x="210" y="455" font-family="Georgia, serif" font-size="18" fill="#7ab88a" text-anchor="middle" font-weight="bold" letter-spacing="2">ClassifEye</text>
+      <text x="210" y="472" font-family="monospace" font-size="9" fill="#4a8c5c" text-anchor="middle" letter-spacing="3">PROTOTIPO v1.0</text>
+    </svg>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-inner">
+    <span class="marquee-item">Identificación Óptica de Plásticos</span><span class="marquee-dot">◆</span>
+    <span class="marquee-item">Valle de Juárez · Jalisco</span><span class="marquee-dot">◆</span>
+    <span class="marquee-item">Mazamitla · Jalisco</span><span class="marquee-dot">◆</span>
+    <span class="marquee-item">Economía Circular</span><span class="marquee-dot">◆</span>
+    <span class="marquee-item">Carcasa PET Reciclado</span><span class="marquee-dot">◆</span>
+    <span class="marquee-item">Clasificación Automática</span><span class="marquee-dot">◆</span>
+    <span class="marquee-item">Bajo Costo · Alta Precisión</span><span class="marquee-dot">◆</span>
+    <!-- Repetición para loop -->
+    <span class="marquee-item">Identificación Óptica de Plásticos</span><span class="marquee-dot">◆</span>
+    <span class="marquee-item">Valle de Juárez · Jalisco</span><span class="marquee-dot">◆</span>
+    <span class="marquee-item">Mazamitla · Jalisco</span><span class="marquee-dot">◆</span>
+    <span class="marquee-item">Economía Circular</span><span class="marquee-dot">◆</span>
+    <span class="marquee-item">Carcasa PET Reciclado</span><span class="marquee-dot">◆</span>
+    <span class="marquee-item">Clasificación Automática</span><span class="marquee-dot">◆</span>
+    <span class="marquee-item">Bajo Costo · Alta Precisión</span><span class="marquee-dot">◆</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="section" id="proyecto">
+  <div class="about-grid">
+    <div class="about-text">
+      <p class="section-label">Sobre el Proyecto</p>
+      <h2 class="section-title">Tecnología ecológica nacida en el <em>sur de Jalisco</em></h2>
+      <p>ClassifEye es un proyecto de innovación ecológica que nació en las comunidades del sur de Jalisco. Desarrollamos un escáner de plásticos accesible, funcional y fabricado con materiales reciclados, pensado para que cualquier persona pueda identificar correctamente el tipo de plástico que tiene en sus manos.</p>
+      <p>Nuestra tecnología combina visión artificial con espectroscopía óptica para detectar los 7 tipos de resinas plásticas más comunes, devolviendo un diagnóstico claro en segundos: tipo, calidad y destino de reciclaje.</p>
+      <p>Lo que nos diferencia es que nuestra carcasa está fabricada íntegramente con <strong>PET reciclado</strong>, cerrando el ciclo desde el diseño mismo del dispositivo.</p>
+    </div>
+    <div class="location-cards fade-in">
+      <div class="location-card">
+        <div class="location-card-name">🏔 Valle de Juárez</div>
+        <div class="location-card-sub">Jalisco · Sede Principal de Investigación</div>
+      </div>
+      <div class="location-card">
+        <div class="location-card-name">🌲 Mazamitla</div>
+        <div class="location-card-sub">Jalisco · Zona de Pruebas y Piloto</div>
+      </div>
+      <div class="location-card" style="background: var(--forest); border-color: var(--amber);">
+        <div class="location-card-name" style="color: var(--cream);">🌎 Sur de Jalisco</div>
+        <div class="location-card-sub" style="color: var(--sage);">Región Ecológica · Bosques y Biodiversidad</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METHODOLOGY -->
+<section class="methodology-section" id="metodologia">
+  <p class="section-label">Metodología Científica</p>
+  <h2 class="section-title">¿Cómo funciona ClassifEye?</h2>
+  <p style="max-width:620px; color: var(--text-mid); line-height:1.7; font-weight:300;">Nuestra metodología integra tres principios técnicos: detección espectral por reflexión NIR, análisis de imagen por visión artificial y validación por base de datos de resinas plásticas. El proceso completo tarda menos de 8 segundos.</p>
+
+  <div class="method-steps">
+    <div class="method-step fade-in">
+      <div class="step-icon s1">🔍</div>
+      <p class="step-num">Paso 01</p>
+      <p class="step-title">Posicionamiento de la Muestra</p>
+      <p class="step-desc">El usuario coloca el objeto plástico frente al sensor óptico a una distancia de 2–8 cm. El LED de guía confirma la posición correcta.</p>
+    </div>
+    <div class="method-step fade-in">
+      <div class="step-icon s2">📡</div>
+      <p class="step-num">Paso 02</p>
+      <p class="step-title">Emisión Espectral NIR</p>
+      <p class="step-desc">El módulo emite luz infrarroja cercana (NIR). Cada tipo de plástico absorbe y refleja el espectro de forma única y reproducible.</p>
+    </div>
+    <div class="method-step fade-in">
+      <div class="step-icon s3">🧠</div>
+      <p class="step-num">Paso 03</p>
+      <p class="step-title">Análisis con IA Embebida</p>
+      <p class="step-desc">El microcontrolador compara la firma espectral capturada con la base de datos de resinas. Precisión mayor al 94 % en condiciones normales.</p>
+    </div>
+    <div class="method-step fade-in">
+      <div class="step-icon s4">📊</div>
+      <p class="step-num">Paso 04</p>
+      <p class="step-title">Diagnóstico Instantáneo</p>
+      <p class="step-desc">La pantalla integrada muestra el tipo de plástico (PET, HDPE, PVC…), la calidad de la resina y si es apto para acopio.</p>
+    </div>
+    <div class="method-step fade-in">
+      <div class="step-icon s5">♻️</div>
+      <p class="step-num">Paso 05</p>
+      <p class="step-title">Clasificación y Registro</p>
+      <p class="step-desc">El resultado se guarda en memoria local o se envía vía Bluetooth/USB al sistema de gestión del centro de acopio o empresa.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SCANNER SPECS -->
+<section class="specs-section" id="scanner">
+  <p class="section-label" style="color: var(--amber-light);">Especificaciones Técnicas</p>
+  <h2 class="section-title" style="color:var(--cream);">El <em>escáner</em> más accesible del mercado</h2>
+
+  <div class="specs-grid">
+    <div class="spec-list fade-in">
+      <div class="spec-item">
+        <div class="spec-icon">⚡</div>
+        <div class="spec-content">
+          <div class="spec-name">Tecnología de Detección</div>
+          <div class="spec-value">Espectroscopía NIR + Visión Artificial con algoritmo de clasificación embebido</div>
+        </div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-icon">🎯</div>
+        <div class="spec-content">
+          <div class="spec-name">Precisión de Clasificación</div>
+          <div class="spec-value">&gt; 94 % — 7 tipos de resinas plásticas (códigos SPI 1 al 7)</div>
+        </div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-icon">⏱</div>
+        <div class="spec-content">
+          <div class="spec-name">Tiempo de Respuesta</div>
+          <div class="spec-value">Menos de 8 segundos por muestra, sin conexión a internet requerida</div>
+        </div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-icon">🔋</div>
+        <div class="spec-content">
+          <div class="spec-name">Alimentación</div>
+          <div class="spec-value">Batería recargable USB-C · 6 h de uso continuo · Carga en 2 h</div>
+        </div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-icon">📶</div>
+        <div class="spec-content">
+          <div class="spec-name">Conectividad</div>
+          <div class="spec-value">Bluetooth 5.0 + USB-C · Compatible con app móvil y PC · Sin suscripción</div>
+        </div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-icon">📐</div>
+        <div class="spec-content">
+          <div class="spec-name">Dimensiones y Peso</div>
+          <div class="spec-value">180 × 85 × 55 mm · 320 g · Diseño portátil de una mano</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pet-badge fade-in">
+      <p class="pet-badge-label">Carcasa fabricada con</p>
+      <p class="pet-badge-main">100% PET<br>Reciclado</p>
+      <p class="pet-badge-sub">La carcasa del dispositivo ClassifEye se fabrica íntegramente a partir de botellas PET recuperadas en la región sur de Jalisco, cerrando el ciclo de economía circular desde el hardware mismo.</p>
+      <div class="pet-chips">
+        <span class="pet-chip">♻ Post-Consumo</span>
+        <span class="pet-chip">🏭 Local</span>
+        <span class="pet-chip">🌿 Bajo CO₂</span>
+        <span class="pet-chip">🔩 Resistente</span>
+        <span class="pet-chip">🎨 Personalizable</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLASTIC TYPES -->
+<section class="plastics-section">
+  <p class="section-label">Materiales Identificados</p>
+  <h2 class="section-title">Los <em>7 tipos</em> de plástico que ClassifEye detecta</h2>
+  <div class="plastics-grid">
+    <div class="plastic-card p1 fade-in">
+      <div class="plastic-number">①</div>
+      <div class="plastic-name">PET</div>
+      <div class="plastic-full">Tereftalato de Polietileno</div>
+    </div>
+    <div class="plastic-card p2 fade-in">
+      <div class="plastic-number">②</div>
+      <div class="plastic-name">HDPE</div>
+      <div class="plastic-full">Polietileno Alta Densidad</div>
+    </div>
+    <div class="plastic-card p3 fade-in">
+      <div class="plastic-number">③</div>
+      <div class="plastic-name">PVC</div>
+      <div class="plastic-full">Cloruro de Polivinilo</div>
+    </div>
+    <div class="plastic-card p4 fade-in">
+      <div class="plastic-number">④</div>
+      <div class="plastic-name">LDPE</div>
+      <div class="plastic-full">Polietileno Baja Densidad</div>
+    </div>
+    <div class="plastic-card p5 fade-in">
+      <div class="plastic-number">⑤</div>
+      <div class="plastic-name">PP</div>
+      <div class="plastic-full">Polipropileno</div>
+    </div>
+    <div class="plastic-card p6 fade-in">
+      <div class="plastic-number">⑥</div>
+      <div class="plastic-name">PS</div>
+      <div class="plastic-full">Poliestireno</div>
+    </div>
+    <div class="plastic-card p7 fade-in">
+      <div class="plastic-number">⑦</div>
+      <div class="plastic-name">OTROS</div>
+      <div class="plastic-full">PC, ABS, Nylon y más</div>
+    </div>
+  </div>
+</section>
+
+<!-- SEGMENTS -->
+<section class="segments-section" id="sectores">
+  <p class="section-label">Sectores de Aplicación</p>
+  <h2 class="section-title">Una solución para <em>cada escala</em></h2>
+  <p style="max-width:580px; color:var(--text-mid); line-height:1.7; font-weight:300; margin-bottom:1rem;">ClassifEye está diseñado para adaptarse a las necesidades de tres tipos distintos de usuarios, desde el ciudadano en casa hasta el operador de un centro de acopio regional.</p>
+  <div class="segments-grid">
+    <div class="segment-card seg-home fade-in">
+      <div class="segment-header">
+        <span class="segment-emoji">🏠</span>
+        <span class="segment-tag">Hogar</span>
+        <h3 class="segment-title">Usuario Doméstico</h3>
+        <p class="segment-sub">Para cualquier persona en casa</p>
+      </div>
+      <div class="segment-body">
+        <ul class="segment-features">
+          <li>Identifica el tipo de plástico de envases, juguetes y empaques antes de separar la basura</li>
+          <li>Pantalla con instrucción clara: ¿dónde va este plástico?</li>
+          <li>App móvil para llevar historial de reciclaje familiar</li>
+          <li>Diseño compacto ideal para la cocina o el área de reciclaje</li>
+          <li>Sin conocimientos técnicos requeridos — apto para toda la familia</li>
+        </ul>
+      </div>
+    </div>
+    <div class="segment-card seg-biz fade-in">
+      <div class="segment-header">
+        <span class="segment-emoji">🏢</span>
+        <span class="segment-tag">Empresa</span>
+        <h3 class="segment-title">Sector Empresarial</h3>
+        <p class="segment-sub">Para negocios y manufactura</p>
+      </div>
+      <div class="segment-body">
+        <ul class="segment-features">
+          <li>Control de residuos plásticos en líneas de producción</li>
+          <li>Registro automático para reportes de sostenibilidad ESG</li>
+          <li>Conexión con sistemas de gestión vía USB o Bluetooth</li>
+          <li>Facilita el cumplimiento de normatividad ambiental</li>
+          <li>Reduce costos de disposición al clasificar correctamente</li>
+        </ul>
+      </div>
+    </div>
+    <div class="segment-card seg-center fade-in">
+      <div class="segment-header">
+        <span class="segment-emoji">♻️</span>
+        <span class="segment-tag">Acopio</span>
+        <h3 class="segment-title">Centro de Acopio</h3>
+        <p class="segment-sub">Para operadores de reciclaje</p>
+      </div>
+      <div class="segment-body">
+        <ul class="segment-features">
+          <li>Clasificación rápida en el punto de recepción de material</li>
+          <li>Mayor valor de venta al separar plásticos por tipo y calidad</li>
+          <li>Inventario automático de toneladas por tipo de resina</li>
+          <li>Integración con básculas y sistemas de registro del centro</li>
+          <li>Capacitación mínima para el personal operativo</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON TABLE -->
+<section class="comparison-section">
+  <p class="section-label">Ventaja Competitiva</p>
+  <h2 class="section-title">ClassifEye vs. la <em>competencia</em></h2>
+  <p style="max-width:560px; color:var(--text-mid); line-height:1.7; font-weight:300;">Los escáneres de plásticos industriales cuestan entre 15,000 y 80,000 USD. ClassifEye rompe esa barrera con un prototipo funcional, accesible y fabricado localmente.</p>
+  <table class="comparison-table">
+    <thead>
+      <tr>
+        <th>Criterio</th>
+        <th class="col-classifeye">ClassifEye</th>
+        <th class="col-market">Mercado Convencional</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Costo del Dispositivo</td>
+        <td class="classifeye-col bold-green">Fracción del precio industrial</td>
+        <td class="market-col">USD $15,000 – $80,000</td>
+      </tr>
+      <tr>
+        <td>Tipos de Plástico Detectados</td>
+        <td class="classifeye-col"><span class="check">✔</span> 7 tipos (SPI 1–7)</td>
+        <td class="market-col"><span class="check">✔</span> 5–7 tipos</td>
+      </tr>
+      <tr>
+        <td>Uso Sin Capacitación Técnica</td>
+        <td class="classifeye-col"><span class="check">✔</span> Sí — cualquier usuario</td>
+        <td class="market-col"><span class="cross">✗</span> Requiere técnico</td>
+      </tr>
+      <tr>
+        <td>Portátil / De Mano</td>
+        <td class="classifeye-col"><span class="check">✔</span> Sí — 320 g</td>
+        <td class="market-col"><span class="cross">✗</span> Generalmente de mesa o fijo</td>
+      </tr>
+      <tr>
+        <td>Carcasa Fabricada con Material Reciclado</td>
+        <td class="classifeye-col"><span class="check">✔</span> 100% PET reciclado</td>
+        <td class="market-col"><span class="cross">✗</span> Plástico virgen / metal</td>
+      </tr>
+      <tr>
+        <td>Fabricación Local (Sur de Jalisco)</td>
+        <td class="classifeye-col"><span class="check">✔</span> Sí — economía regional</td>
+        <td class="market-col"><span class="cross">✗</span> Importado</td>
+      </tr>
+      <tr>
+        <td>Disponibilidad para Hogares</td>
+        <td class="classifeye-col"><span class="check">✔</span> Diseñado para uso doméstico</td>
+        <td class="market-col"><span class="cross">✗</span> Solo industrial</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- BLOG -->
+<section class="blog-section" id="blog">
+  <p class="section-label">Blog Científico</p>
+  <h2 class="section-title">Investigación y <em>divulgación</em></h2>
+  <div class="blog-grid">
+    <div class="blog-card blog-card-featured fade-in">
+      <div class="blog-placeholder bp1">🔬</div>
+      <div class="blog-content">
+        <p class="blog-cat">Espectroscopía · Investigación</p>
+        <h3 class="blog-title">¿Cómo diferencia el NIR entre un PET y un HDPE? La física detrás de ClassifEye</h3>
+        <p class="blog-excerpt">La espectroscopía infrarroja cercana (NIR) aprovecha que cada polímero absorbe la luz en longitudes de onda características. Exploramos las firmas espectrales de los 7 tipos de resina y cómo nuestro algoritmo las interpreta en tiempo real sin necesidad de conectarse a la nube.</p>
+        <div class="blog-meta">
+          <span class="blog-date">Abril 2025</span>
+          <a href="#blog" class="blog-read">Leer artículo →</a>
+        </div>
+      </div>
+    </div>
+    <div class="blog-card fade-in">
+      <div class="blog-placeholder bp2">🌊</div>
+      <div class="blog-content">
+        <p class="blog-cat">Medio Ambiente · Sur Jalisco</p>
+        <h3 class="blog-title">Plásticos en la Cuenca del Lago de Chapala: diagnóstico 2024</h3>
+        <p class="blog-excerpt">El sur de Jalisco concentra una problemática plástica que afecta la cuenca lacustre más grande de México. Datos recientes del estado de los residuos en la zona y cómo ClassifEye puede contribuir al diagnóstico territorial.</p>
+        <div class="blog-meta">
+          <span class="blog-date">Marzo 2025</span>
+          <a href="#blog" class="blog-read">Leer →</a>
+        </div>
+      </div>
+    </div>
+    <div class="blog-card fade-in">
+      <div class="blog-placeholder bp3">♻️</div>
+      <div class="blog-content">
+        <p class="blog-cat">Economía Circular · PET</p>
+        <h3 class="blog-title">Fabricar una carcasa con PET reciclado: proceso, retos y resultados</h3>
+        <p class="blog-excerpt">Documentamos el proceso de triturado, lavado, pelletizado e inyección del PET post-consumo para producir la carcasa del prototipo ClassifEye. Comparamos propiedades mecánicas frente al PET virgen.</p>
+        <div class="blog-meta">
+          <span class="blog-date">Febrero 2025</span>
+          <a href="#blog" class="blog-read">Leer →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA / CONTACT -->
+<section class="cta-section" id="contacto">
+  <p class="section-label">Contacto</p>
+  <h2 class="cta-title">¿Quieres ser parte<br>del cambio?</h2>
+  <p class="cta-subtitle">Si eres un centro de acopio, empresa, institución educativa o simplemente quieres llevar ClassifEye a tu comunidad en el sur de Jalisco, escríbenos.</p>
+  <div style="display:flex; justify-content:center; gap:1rem; flex-wrap:wrap; margin-bottom:3rem;">
+    <a href="#contacto" class="btn-primary">Solicitar Demo</a>
+    <a href="#contacto" class="btn-secondary" style="color:var(--mint); border-color:rgba(181,217,191,0.3);">Ser Aliado</a>
+  </div>
+  <div class="contact-grid">
+    <div class="contact-item">
+      <span class="contact-icon">📍</span>
+      <div class="contact-label">Ubicación</div>
+      <div class="contact-val">Valle de Juárez &<br>Mazamitla, Jalisco</div>
+    </div>
+    <div class="contact-item">
+      <span class="contact-icon">✉️</span>
+      <div class="contact-label">Correo</div>
+      <div class="contact-val">hola@classifeye.mx</div>
+    </div>
+    <div class="contact-item">
+      <span class="contact-icon">🌱</span>
+      <div class="contact-label">Proyecto</div>
+      <div class="contact-val">Ecológico · Sin Fines<br>de Lucro · Open Science</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Classif<span>Eye</span></div>
+  <div class="footer-text">© 2025 ClassifEye · Sur de Jalisco, México<br>Tecnología ecológica de código abierto</div>
+  <div class="footer-badge">♻ Hecho con PET Reciclado</div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const fadeEls = document.querySelectorAll('.fade-in');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  fadeEls.forEach(el => observer.observe(el));
+
+  // Smooth nav highlight
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 120) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.style.opacity = a.getAttribute('href') === '#' + current ? '1' : '0.75';
+    });
+  });
+</script>
+</body>
+</html>
